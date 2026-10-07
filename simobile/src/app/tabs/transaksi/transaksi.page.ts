@@ -1,4 +1,4 @@
-import { Component, NgZone } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Transaction } from '../../models/transaction';
 import { TransactionService } from '../../services/transaction';
 
@@ -7,18 +7,14 @@ import { TransactionService } from '../../services/transaction';
   templateUrl: './transaksi.page.html',
   styleUrls: ['./transaksi.page.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TransaksiPage {
-  constructor(
-    private transactionService: TransactionService,
-    private ngZone: NgZone
-  ) {}
+  riwayat: Transaction[] = [];
 
-  ionViewWillEnter() {
-    this.ngZone.run(() => {});
-  }
+  constructor(private transactionService: TransactionService) {}
 
-  get riwayat(): Transaction[] {
-    return this.transactionService.getAll();
+  ionViewDidEnter() {
+    this.riwayat = this.transactionService.getAll();
   }
 }

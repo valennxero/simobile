@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { CartService } from '../../services/cart';
@@ -9,6 +9,7 @@ import { TransactionService } from '../../services/transaction';
   templateUrl: './keranjang.page.html',
   styleUrls: ['./keranjang.page.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class KeranjangPage {
   constructor(

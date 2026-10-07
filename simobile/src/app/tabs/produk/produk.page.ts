@@ -1,4 +1,4 @@
-import { Component, NgZone } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Product } from '../../models/product';
 import { ProductService } from '../../services/product';
@@ -9,6 +9,7 @@ import { CartService } from '../../services/cart';
   templateUrl: './produk.page.html',
   styleUrls: ['./produk.page.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ProdukPage {
   defaultImage = '';
@@ -19,12 +20,7 @@ export class ProdukPage {
     private productService: ProductService,
     public cartService: CartService,
     private router: Router,
-    private ngZone: NgZone
   ) {}
-
-  ionViewWillEnter() {
-    this.ngZone.run(() => {});
-  }
 
   get produkList(): Product[] {
     return this.productService.search(this.keyword);

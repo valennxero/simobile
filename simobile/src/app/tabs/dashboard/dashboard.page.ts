@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ProductService } from '../../services/product';
 import { TransactionService } from '../../services/transaction';
 
@@ -7,28 +7,27 @@ import { TransactionService } from '../../services/transaction';
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class DashboardPage {
   today = new Date();
+  totalProduk = 0;
+  totalTransaksi = 0;
+  omzet = 0;
+  produkTerlaris = '-';
 
   constructor(
     private productService: ProductService,
     private transactionService: TransactionService
   ) {}
 
-  totalProduk(): number {
-    return this.productService.getAll().length;
-  }
-
-  totalTransaksiHariIni(): number {
-    return this.transactionService.getTodayCount();
-  }
-
-  omzetHariIni(): number {
-    return this.transactionService.getTodayTotal();
-  }
-
-  produkTerlaris(): string {
-    return this.transactionService.getBestSellerToday();
+  ionViewDidEnter() {
+    console.log('dashboard masuk');
+    this.today = new Date();
+    this.totalProduk = this.productService.getAll().length;
+    console.log('jumlah produk =', this.totalProduk);
+    this.totalTransaksi = this.transactionService.getTodayCount();
+    this.omzet = this.transactionService.getTodayTotal();
+    this.produkTerlaris = this.transactionService.getBestSellerToday();
   }
 }
