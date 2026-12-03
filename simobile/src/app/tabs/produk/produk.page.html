@@ -23,29 +23,30 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-list *ngIf="produkList.length > 0; else kosong">
-    <ion-item *ngFor="let p of produkList" detail="true">
-      <ion-thumbnail slot="start" (click)="goDetail(p.id)">
-        <img [src]="p.imageUrl || defaultImage" alt="{{ p.name }}" />
-      </ion-thumbnail>
 
-      <ion-label (click)="goDetail(p.id)">
-        <h2>{{ p.name }}</h2>
-        <p>{{ p.category }} &middot; Stok: {{ p.stock }}</p>
-        <p><b>Rp {{ p.sellPrice | number }}</b></p>
-      </ion-label>
+  <!-- Loading -->
+  <div class="ion-text-center ion-padding" *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat produk...</p>
+  </div>
 
-      <ion-button slot="end" size="small" fill="solid" color="secondary" [disabled]="p.stock === 0"
-        (click)="addToCart(p, $event)">
-        <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
-      </ion-button>
-    </ion-item>
+  <!-- Error -->
+  <div class="ion-text-center ion-padding" *ngIf="errorMessage">
+    <ion-icon name="alert-circle-outline" color="danger" size="large"></ion-icon>
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadProducts()">
+      Coba Lagi
+    </ion-button>
+  </div>
+
+  <!-- Daftar produk -->
+  <ion-list *ngIf="!loading && !errorMessage && produkList.length > 0">
   </ion-list>
 
-  <ng-template #kosong>
-    <div class="empty-state">
-      <ion-icon name="search-outline"></ion-icon>
-      <p>Produk "{{ keyword }}" tidak ditemukan</p>
-    </div>
-  </ng-template>
+  <div class="empty-state"
+       *ngIf="!loading && !errorMessage && produkList.length === 0">
+    <ion-icon name="search-outline"></ion-icon>
+    <p>Produk "{{ keyword }}" tidak ditemukan</p>
+  </div>
+
 </ion-content>

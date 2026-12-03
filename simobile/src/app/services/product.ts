@@ -1,10 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Product } from '../models/product';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductService {
+  private apiUrl = 'http://localhost:3000/products';
+
+  constructor(private http: HttpClient) {}
+
+  getAllFromApi(): Observable<Product[]> {
+    return this.http.get<Product[]>(this.apiUrl);
+  }
   // Minimal 10 data dummy produk dengan variasi harga, stok, dan kategori
   private products: Product[] = [
     { id: 1, name: 'Beras Ramos 5kg', category: 'Sembako', buyPrice: 58000, sellPrice: 65000, stock: 24, imageUrl: 'https://coreimages.lottemart.co.id/ord/06/1083641000' },
