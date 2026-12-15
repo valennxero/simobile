@@ -85,7 +85,7 @@ npm install
 
 ## Backend (PHP + MySQL)
 
-Semua data produk, transaksi, dan cabang diambil dari backend **PHP + MySQL** di folder `backend/`. Gayanya sama dengan praktikum: satu file PHP per aksi, koneksi `mysqli`, request `POST` berformat `x-www-form-urlencoded`, dan jawaban `{"result":"success"}` atau `{"result":"error","message":"..."}`.
+Semua data produk, transaksi, dan cabang diambil dari backend **PHP + MySQL** di folder `backend/`.
 
 ```
 backend/
@@ -99,9 +99,9 @@ backend/
 
 **Cara memasang:**
 
-1. Buka phpMyAdmin, pilih database `hybrid_160424066`, tab **Import**, pilih `backend/database.sql`. Hanya tabel `products`, `transactions`, `transaction_items`, dan `branches` yang dibuat (mengimpor ulang mengembalikan data ke kondisi awal); tabel praktikum lain tidak disentuh.
+1. Buka phpMyAdmin, pilih database `hybrid_[nrp]`, tab **Import**, pilih `backend/database.sql`. Hanya tabel `products`, `transactions`, `transaction_items`, dan `branches` yang dibuat (mengimpor ulang mengembalikan data ke kondisi awal); tabel praktikum lain tidak disentuh.
 2. Kredensial database ada di `backend/koneksi.php` (baris `new mysqli(...)`, sama dengan `new_pasta.php`). Ubah jika berbeda.
-3. Unggah **semua isi** folder `backend/` ke server, mis. ke `https://ubaya.fun/hybrid/160424066/simobile_api/`. Buat folder `images` di dalamnya dan beri izin tulis (sama seperti folder `images` di praktikum).
+3. Unggah **semua isi** folder `backend/` ke server, mis. ke `https://ubaya.fun/hybrid/[nrp]/simobile_api/`. Buat folder `images` di dalamnya dan beri izin tulis (sama seperti folder `images` di praktikum).
 4. Tes di browser: buka `.../simobile_api/products.php`, harus tampil JSON daftar produk.
 5. Samakan `apiUrl` di `simobile/src/environments/environment.ts` dan `environment.prod.ts` dengan alamat folder tersebut (tanpa garis miring di akhir).
 
@@ -145,15 +145,15 @@ Modelnya ada di `src/app/models/transaction.ts` (`Transaction`, `Customer`, `Tra
 
 | Bagian | Alamat |
 |---|---|
-| Aplikasi (PWA) | `https://pwa160424066.ubaya.fun` (folder `pwa/160424066` di server) |
-| REST API | `https://ubaya.fun/hybrid/160424066/simobile_api` |
+| Aplikasi (PWA) | `https://pwa[nrp].ubaya.fun` (folder `pwa/[nrp]` di server) |
+| REST API | `https://ubaya.fun/hybrid/[nrp]/simobile_api` |
 
 Aplikasi dan API berada di dua alamat berbeda, jadi **base href** aplikasi mengikuti alamat PWA (`/`), bukan alamat API. CORS sudah diaktifkan di `backend/koneksi.php`, sehingga aplikasi bisa memanggil API dari alamat yang berbeda.
 
 > [!IMPORTANT]
 > Base href harus sama persis dengan alamat tempat `index.html` dibuka. Jika base href salah, semua file `chunk-*.js` menghasilkan 404 dan browser menampilkan `NS_ERROR_CORRUPTED_CONTENT` (layar hanya berisi splash hijau).
 
-**1. Pastikan `apiUrl` benar.** Buka `https://ubaya.fun/hybrid/160424066/simobile_api/products.php`, harus tampil JSON. Alamat yang sama harus ada di `simobile/src/environments/environment.prod.ts`.
+**1. Pastikan `apiUrl` benar.** Buka `https://ubaya.fun/hybrid/[nrp]/simobile_api/products.php`, harus tampil JSON. Alamat yang sama harus ada di `simobile/src/environments/environment.prod.ts`.
 
 **2. Build dengan base href `/`:**
 
@@ -164,14 +164,14 @@ npm run build:kampus     # = ng build --base-href /
 
 Cek hasilnya: `grep "<base" www/index.html` harus menampilkan `<base href="/">`. Jika aplikasi diunggah ke subfolder (mis. `/simobile/`), ganti argumen menjadi `--base-href /simobile/`.
 
-**3. Unggah ke server.** Hapus semua isi lama di folder `pwa/160424066`, lalu unggah **isi** folder `www/` (bukan folder `www`-nya). File `index.html`, `main-*.js`, `chunk-*.js`, `ngsw-worker.js`, dan `manifest.webmanifest` harus berada langsung di folder tersebut.
+**3. Unggah ke server.** Hapus semua isi lama di folder `pwa/[nrp]`, lalu unggah **isi** folder `www/` (bukan folder `www`-nya). File `index.html`, `main-*.js`, `chunk-*.js`, `ngsw-worker.js`, dan `manifest.webmanifest` harus berada langsung di folder tersebut.
 
 **4. Bersihkan service worker lama (saat deploy ulang).** Aplikasi memakai service worker, sehingga browser bisa masih menyimpan versi sebelumnya. Di DevTools buka **Application, Service Workers, Unregister**, hapus data situs, lalu muat ulang dengan `Ctrl+Shift+R`.
 
-**5. Verifikasi.** Buka `https://pwa160424066.ubaya.fun` dengan DevTools, tab **Network**:
+**5. Verifikasi.** Buka `https://pwa[nrp].ubaya.fun` dengan DevTools, tab **Network**:
 
 - Semua file `.js` berstatus **200** dan bertipe `javascript`.
-- Permintaan ke `ubaya.fun/hybrid/160424066/simobile_api/...` berstatus 200 tanpa error CORS.
+- Permintaan ke `ubaya.fun/hybrid/[nrp]/simobile_api/...` berstatus 200 tanpa error CORS.
 - Daftar produk tampil, dan tambah produk serta checkout tersimpan ke database.
 
 Karena hosting memakai HTTPS, PWA, service worker, dan kamera bisa dicoba langsung dari HP.
