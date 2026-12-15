@@ -145,7 +145,7 @@ Modelnya ada di `src/app/models/transaction.ts` (`Transaction`, `Customer`, `Tra
 
 | Bagian | Alamat |
 |---|---|
-| Aplikasi (PWA) | `https://pwa[nrp].ubaya.fun` (folder `pwa/[nrp]` di server) |
+| Aplikasi (PWA) | `https://pwa[nrp].ubaya.fun` (folder `pwa/[nrp]` di server, contoh: pwa160424066.ubaya.fun) |
 | REST API | `https://ubaya.fun/hybrid/[nrp]/simobile_api` |
 
 Aplikasi dan API berada di dua alamat berbeda, jadi **base href** aplikasi mengikuti alamat PWA (`/`), bukan alamat API. CORS sudah diaktifkan di `backend/koneksi.php`, sehingga aplikasi bisa memanggil API dari alamat yang berbeda.
