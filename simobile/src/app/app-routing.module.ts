@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { dataAvailableGuard } from './guards';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
@@ -9,7 +10,12 @@ const routes: Routes = [
   },
   {
     path: 'tabs',
+    canActivate: [dataAvailableGuard],
     loadChildren: () => import('./tabs/tabs.module').then((m) => m.TabsPageModule),
+  },
+  {
+    path: 'offline',
+    loadChildren: () => import('./offline/offline.module').then((m) => m.OfflinePageModule),
   },
   {
     path: 'pengaturan',

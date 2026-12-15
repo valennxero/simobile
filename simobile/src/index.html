@@ -7,12 +7,24 @@
   <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no" />
-  <link rel="icon" type="image/png" href="favicon.ico" />
+  <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2e7d32" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="SIMOBILE" />
   <!-- add to homescreen for ios -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- Splash screen awal: tampil sebelum Angular selesai dimuat -->
+    <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2e7d32;color:#fff;font-family:sans-serif">
+      <img src="assets/icons/icon-192x192.png" width="112" height="112" alt="SIMOBILE" />
+      <div style="font-size:22px;font-weight:700;letter-spacing:1px">SIMOBILE</div>
+      <div style="font-size:13px;opacity:.85">Toko Makmur Jaya</div>
+    </div>
+  </app-root>
 </body>
 </html>

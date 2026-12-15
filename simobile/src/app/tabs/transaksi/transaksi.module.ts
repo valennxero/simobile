@@ -8,8 +8,11 @@ import { TransaksiPageRoutingModule } from './transaksi-routing.module';
 
 import { TransaksiPage } from './transaksi.page';
 
+import { SharedModule } from '../../shared/shared.module';
+
 @NgModule({
   imports: [
+    SharedModule,
     CommonModule,
     FormsModule,
     IonicModule,

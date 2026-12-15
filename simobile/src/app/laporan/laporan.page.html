@@ -8,7 +8,9 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-list lines="full">
+  <app-api-state [cached]="fromCache" [loading]="loading" [error]="errorMsg" (retry)="load()"></app-api-state>
+
+  <ion-list lines="full" *ngIf="!loading && !errorMsg">
     <ion-item>
       <ion-label>
         <h2>Total Transaksi Hari Ini</h2>

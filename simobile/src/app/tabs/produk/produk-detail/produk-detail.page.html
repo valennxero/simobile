@@ -5,57 +5,53 @@
     </ion-buttons>
     <ion-title>Detail Produk</ion-title>
     <ion-buttons slot="end">
-      <ion-button routerLink="/tabs/produk/form/{{ id }}">
+      <ion-button routerLink="/tabs/produk/form/{{ id }}" [disabled]="!produk">
         <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="confirmDelete()" [disabled]="!produk || deleting">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding" *ngIf="produk; else notfound">
-  <div class="detail-image">
-    <img [src]="produk.imageUrl || defaultImage" alt="{{ produk.name }}" />
-  </div>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <app-api-state [cached]="fromCache" [loading]="loading" [error]="errorMsg" (retry)="load()"></app-api-state>
 
-  <h1>{{ produk.name }}</h1>
-  <ion-chip color="tertiary">{{ produk.category }}</ion-chip>
+  <ng-container *ngIf="produk && !loading && !errorMsg">
+    <div class="detail-image">
+      <img [src]="produk.imageUrl || defaultImage" (error)="onImgError($event)" alt="{{ produk.name }}" />
+    </div>
 
-  <ion-list lines="full" inset="true">
-    <ion-item>
-      <ion-label>Stok Tersisa</ion-label>
-      <ion-badge slot="end" [color]="produk.stock === 0 ? 'danger' : 'success'">
-        {{ produk.stock }}
-      </ion-badge>
-    </ion-item>
-    <ion-item>
-      <ion-label>Harga Beli</ion-label>
-      <ion-text slot="end">Rp {{ produk.buyPrice | number }}</ion-text>
-    </ion-item>
-    <ion-item>
-      <ion-label>Harga Jual</ion-label>
-      <ion-text slot="end"><b>Rp {{ produk.sellPrice | number }}</b></ion-text>
-    </ion-item>
-    <ion-item>
-      <ion-label>Estimasi Untung / item</ion-label>
-      <ion-text slot="end" [ngStyle]="{ color: untung >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)' }">
-        Rp {{ untung | number }}
-      </ion-text>
-    </ion-item>
-  </ion-list>
+    <h1>{{ produk.name }}</h1>
+    <ion-chip color="tertiary">{{ produk.category }}</ion-chip>
 
-  <ion-button
-    expand="block"
-    color="secondary"
-    [disabled]="produk.stock === 0"
-    (click)="addToCart()"
-  >
-    <ion-icon slot="start" name="cart-outline"></ion-icon>
-    {{ produk.stock === 0 ? 'Stok Habis' : 'Tambah ke Keranjang' }}
-  </ion-button>
+    <ion-list lines="full" inset="true">
+      <ion-item>
+        <ion-label>Stok Tersisa</ion-label>
+        <ion-badge slot="end" [color]="produk.stock === 0 ? 'danger' : 'success'">
+          {{ produk.stock }}
+        </ion-badge>
+      </ion-item>
+      <ion-item>
+        <ion-label>Harga Beli</ion-label>
+        <ion-text slot="end">Rp {{ produk.buyPrice | number }}</ion-text>
+      </ion-item>
+      <ion-item>
+        <ion-label>Harga Jual</ion-label>
+        <ion-text slot="end"><b>Rp {{ produk.sellPrice | number }}</b></ion-text>
+      </ion-item>
+      <ion-item>
+        <ion-label>Estimasi Untung / item</ion-label>
+        <ion-text slot="end" [ngStyle]="{ color: untung >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)' }">
+          Rp {{ untung | number }}
+        </ion-text>
+      </ion-item>
+    </ion-list>
+
+    <ion-button expand="block" color="secondary" [disabled]="produk.stock === 0" (click)="addToCart()">
+      <ion-icon slot="start" name="cart-outline"></ion-icon>
+      {{ produk.stock === 0 ? 'Stok Habis' : 'Tambah ke Keranjang' }}
+    </ion-button>
+  </ng-container>
 </ion-content>
-
-<ng-template #notfound>
-  <ion-content class="ion-padding">
-    <p>Produk tidak ditemukan.</p>
-  </ion-content>
-</ng-template>

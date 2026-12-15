@@ -8,6 +8,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <app-api-state [cached]="fromCache" [loading]="loading" [error]="errorMsg" (retry)="load()"></app-api-state>
+
+  <ng-container *ngIf="!loading && !errorMsg">
   <p class="tanggal">Ringkasan hari ini, {{ today | date: 'dd MMMM yyyy' }}</p>
 <!-- Tombol Akses Laporan -->
   <ion-card class="ion-no-margin ion-margin-top" color="light" routerLink="/laporan" routerDirection="forward" style="cursor: pointer;">
@@ -63,5 +66,5 @@
       <p>{{ produkTerlaris }}</p>
     </ion-label>
   </ion-item>
-
-
+  </ng-container>
+</ion-content>

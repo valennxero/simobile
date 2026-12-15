@@ -10,7 +10,7 @@ import { ThemeService } from '../services/theme';
 export class PengaturanPage {
   constructor(public themeService: ThemeService) {}
 
-  onToggleDarkMode() {
-    this.themeService.toggleDarkMode();
+  onToggleDarkMode(ev: Event) {
+    this.themeService.setDarkMode((ev as CustomEvent).detail.checked);
   }
 }

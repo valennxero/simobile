@@ -1,5 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { TransactionService } from '../services/transaction';
+import { SyncService } from '../services/sync';
+import { errorMessage } from '../services/api-error';
 
 @Component({
   selector: 'app-laporan',
@@ -7,25 +10,47 @@ import { TransactionService } from '../services/transaction';
   styleUrls: ['./laporan.page.scss'],
   standalone: false,
 })
-export class LaporanPage implements OnInit {
+export class LaporanPage {
   today = new Date();
 
-  constructor(private transactionService: TransactionService) {}
+  totalTransaksi = 0;
+  totalOmzet = 0;
+  produkTerlaris = '';
 
-  ngOnInit() {}
+  loading = false;
+  fromCache = false;
+  errorMsg = '';
+
+  constructor(private transactionService: TransactionService, private cdr: ChangeDetectorRef, private syncService: SyncService) {}
+
+  private syncSub?: Subscription;
 
   ionViewWillEnter() {
+    this.load();
+    this.syncSub = this.syncService.result$.subscribe((ok) => ok && this.load());
   }
 
-  get totalTransaksi(): number {
-    return this.transactionService.getTodayCount();
+  ionViewWillLeave() {
+    this.syncSub?.unsubscribe();
   }
 
-  get totalOmzet(): number {
-    return this.transactionService.getTodayTotal();
-  }
-
-  get produkTerlaris(): string {
-    return this.transactionService.getBestSellerToday();
+  load() {
+    this.loading = true;
+    this.errorMsg = '';
+    this.transactionService.getAll().subscribe({
+      next: (list) => {
+        this.fromCache = this.transactionService.fromCache;
+        this.totalTransaksi = this.transactionService.getTodayCount(list);
+        this.totalOmzet = this.transactionService.getTodayTotal(list);
+        this.produkTerlaris = this.transactionService.getBestSellerToday(list);
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.errorMsg = errorMessage(err);
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

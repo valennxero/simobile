@@ -8,8 +8,11 @@ import { ProdukPageRoutingModule } from './produk-routing.module';
 
 import { ProdukPage } from './produk.page';
 
+import { SharedModule } from '../../shared/shared.module';
+
 @NgModule({
   imports: [
+    SharedModule,
     CommonModule,
     FormsModule,
     IonicModule,

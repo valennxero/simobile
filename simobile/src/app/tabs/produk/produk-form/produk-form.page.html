@@ -8,7 +8,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <form [formGroup]="produkForm" (ngSubmit)="submit()">
+  <app-api-state [loading]="loading" [error]="loadError" (retry)="loadProduk()"></app-api-state>
+
+  <form [formGroup]="produkForm" (ngSubmit)="submit()" *ngIf="!loading && !loadError">
     <ion-list lines="full">
       <ion-item>
         <ion-input label="Nama Produk" labelPlacement="stacked" placeholder="Contoh: Beras 5kg" formControlName="name"></ion-input>
@@ -59,8 +61,25 @@
       </ion-item>
     </ion-list>
 
-    <ion-button expand="block" type="submit" color="primary" class="submit-btn">
-      {{ isEdit ? 'Simpan Perubahan' : 'Tambah Produk' }}
+    <div class="foto" *ngIf="f['imageUrl'].value">
+      <img [src]="f['imageUrl'].value" alt="Pratinjau foto produk" />
+    </div>
+    <div class="foto-actions">
+      <ion-button type="button" fill="outline" size="small" (click)="takePhoto()">
+        <ion-icon slot="start" name="camera-outline"></ion-icon>
+        Ambil / Upload Foto
+      </ion-button>
+      <ion-button type="button" fill="clear" size="small" color="danger" *ngIf="f['imageUrl'].value" (click)="removePhoto()">
+        Hapus Foto
+      </ion-button>
+    </div>
+    <ion-text color="danger" class="err" *ngIf="cameraError">{{ cameraError }}</ion-text>
+
+    <ion-text color="danger" class="err" *ngIf="submitError">{{ submitError }}</ion-text>
+
+    <ion-button expand="block" type="submit" color="primary" class="submit-btn" [disabled]="saving">
+      <ion-spinner *ngIf="saving" name="dots" slot="start"></ion-spinner>
+      {{ saving ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Produk' }}
     </ion-button>
   </form>
 </ion-content>

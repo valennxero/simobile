@@ -46,6 +46,10 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'cabang',
+        loadChildren: () => import('./cabang/cabang.module').then((m) => m.CabangPageModule),
+      },
+      {
         path: 'profil',
         loadChildren: () => import('./profil/profil.module').then((m) => m.ProfilPageModule),
       },

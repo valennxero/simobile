@@ -1,0 +1,12 @@
+{
+  "name": "simobile-backend",
+  "version": "1.0.0",
+  "description": "Mock REST API (json-server) untuk SIMOBILE - UAS Hybrid Mobile Programming",
+  "private": true,
+  "scripts": {
+    "start": "json-server --watch db.json --port 3000 --host 0.0.0.0"
+  },
+  "dependencies": {
+    "json-server": "0.17.4"
+  }
+}

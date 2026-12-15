@@ -8,8 +8,11 @@ import { ProdukFormPageRoutingModule } from './produk-form-routing.module';
 
 import { ProdukFormPage } from './produk-form.page';
 
+import { SharedModule } from '../../../shared/shared.module';
+
 @NgModule({
   imports: [
+    SharedModule,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

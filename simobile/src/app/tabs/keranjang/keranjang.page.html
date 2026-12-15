@@ -37,6 +37,16 @@
     </ion-item-sliding>
   </ion-list>
 
+  <ion-list inset="true" *ngIf="cartService.getItems().length > 0">
+    <ion-list-header>Data Pelanggan (opsional)</ion-list-header>
+    <ion-item>
+      <ion-input label="Nama" labelPlacement="stacked" placeholder="Pelanggan Umum" [(ngModel)]="customerName"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="No. HP" labelPlacement="stacked" type="tel" placeholder="08xxxxxxxxxx" [(ngModel)]="customerPhone"></ion-input>
+    </ion-item>
+  </ion-list>
+
   <ng-template #kosong>
     <div class="empty-state">
       <ion-icon name="cart-outline"></ion-icon>
@@ -51,8 +61,9 @@
       <ion-label>Total Belanja</ion-label>
       <ion-text slot="end" color="primary"><h2>Rp {{ cartService.getTotal() | number }}</h2></ion-text>
     </ion-item>
-    <ion-button id="checkout-btn" expand="block" color="secondary" (click)="checkout()">
-      Konfirmasi Transaksi
+    <ion-button id="checkout-btn" expand="block" color="secondary" [disabled]="saving" (click)="checkout()">
+      <ion-spinner *ngIf="saving" name="dots" slot="start"></ion-spinner>
+      {{ saving ? 'Menyimpan...' : 'Konfirmasi Transaksi' }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

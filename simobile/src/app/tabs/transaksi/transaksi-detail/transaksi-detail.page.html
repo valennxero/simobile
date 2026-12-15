@@ -7,28 +7,36 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding" *ngIf="trx; else notfound">
-  <h1>Transaksi #{{ trx.id }}</h1>
-  <p class="tanggal">{{ trx.date | date: 'dd MMMM yyyy, HH:mm' }}</p>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <app-api-state [cached]="fromCache" [loading]="loading" [error]="errorMsg" (retry)="load()"></app-api-state>
 
-  <ion-list lines="full" inset="true">
-    <ion-item *ngFor="let it of trx.items">
+  <ng-container *ngIf="trx && !loading && !errorMsg">
+    <h1>Transaksi #{{ trx.id }}</h1>
+    <p class="tanggal">{{ trx.date | date: 'dd MMMM yyyy, HH:mm' }}</p>
+
+    <!-- Data pelanggan: objek bersarang di dalam transaksi -->
+    <ion-item lines="none">
+      <ion-icon name="person-outline" slot="start" color="primary"></ion-icon>
       <ion-label>
-        <h2>{{ it.productName }}</h2>
-        <p>{{ it.qty }} x Rp {{ it.price | number }}</p>
+        <h2>{{ trx.customer.name }}</h2>
+        <p>{{ trx.customer.phone || 'No. HP tidak dicatat' }}</p>
       </ion-label>
-      <ion-text slot="end"><b>Rp {{ it.qty * it.price | number }}</b></ion-text>
     </ion-item>
-  </ion-list>
 
-  <ion-item lines="none" class="total-item">
-    <ion-label>Total</ion-label>
-    <ion-text slot="end" color="primary"><h2>Rp {{ trx.total | number }}</h2></ion-text>
-  </ion-item>
+    <!-- Array item produk: array bersarang di dalam transaksi -->
+    <ion-list lines="full" inset="true">
+      <ion-item *ngFor="let it of trx.items">
+        <ion-label>
+          <h2>{{ it.productName }}</h2>
+          <p>{{ it.qty }} x Rp {{ it.price | number }}</p>
+        </ion-label>
+        <ion-text slot="end"><b>Rp {{ it.qty * it.price | number }}</b></ion-text>
+      </ion-item>
+    </ion-list>
+
+    <ion-item lines="none" class="total-item">
+      <ion-label>Total</ion-label>
+      <ion-text slot="end" color="primary"><h2>Rp {{ trx.total | number }}</h2></ion-text>
+    </ion-item>
+  </ng-container>
 </ion-content>
-
-<ng-template #notfound>
-  <ion-content class="ion-padding">
-    <p>Transaksi tidak ditemukan.</p>
-  </ion-content>
-</ng-template>

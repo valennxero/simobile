@@ -1,3 +1,9 @@
+<div class="splash" *ngIf="showSplash()" [class.fade]="splashFading()">
+  <img src="assets/icons/icon-192x192.png" width="112" height="112" alt="SIMOBILE" />
+  <div class="splash-title">SIMOBILE</div>
+  <div class="splash-sub">Toko Makmur Jaya</div>
+</div>
+
 <ion-app>
   <ion-menu contentId="main-content" type="overlay">
     <ion-header>

@@ -1,3 +1,8 @@
+export interface Customer {
+  name: string;
+  phone: string;
+}
+
 export interface TransactionItem {
   productId: number;
   productName: string;
@@ -7,7 +12,13 @@ export interface TransactionItem {
 
 export interface Transaction {
   id: number;
-  date: Date;
+  date: string; 
+  customer: Customer;
   items: TransactionItem[];
   total: number;
+}
+
+export interface CheckoutResult {
+  transaction: Transaction;
+  stockUpdated: boolean;
 }

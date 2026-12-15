@@ -8,23 +8,29 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-list *ngIf="riwayat.length > 0; else kosong">
-    <ion-item *ngFor="let trx of riwayat" button routerLink="/tabs/transaksi/detail/{{ trx.id }}" detail="true">
-      <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>
-      <ion-label>
-        <h2>Transaksi #{{ trx.id }}</h2>
-        <p>{{ trx.date | date: 'dd MMM yyyy, HH:mm' }} &middot; {{ trx.items.length }} item</p>
-      </ion-label>
-      <ion-text slot="end" color="primary"><b>Rp {{ trx.total | number }}</b></ion-text>
-    </ion-item>
-  </ion-list>
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <ng-template #kosong>
-    <div class="empty-state">
-      <ion-icon name="receipt-outline"></ion-icon>
-      <p>Belum ada transaksi</p>
-    </div>
-  </ng-template>
+  <app-api-state [cached]="fromCache" [loading]="loading" [error]="errorMsg" (retry)="load()"></app-api-state>
 
-  
+  <ng-container *ngIf="!loading && !errorMsg">
+    <ion-list *ngIf="riwayat.length > 0; else kosong">
+      <ion-item *ngFor="let trx of riwayat" button routerLink="/tabs/transaksi/detail/{{ trx.id }}" detail="true">
+        <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>
+        <ion-label>
+          <h2>Transaksi #{{ trx.id }} &middot; {{ trx.customer.name }}</h2>
+          <p>{{ trx.date | date: 'dd MMM yyyy, HH:mm' }} &middot; {{ trx.items.length }} item</p>
+        </ion-label>
+        <ion-text slot="end" color="primary"><b>Rp {{ trx.total | number }}</b></ion-text>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #kosong>
+      <div class="empty-state">
+        <ion-icon name="receipt-outline"></ion-icon>
+        <p>Belum ada transaksi</p>
+      </div>
+    </ng-template>
+  </ng-container>
 </ion-content>

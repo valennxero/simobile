@@ -1,0 +1,15 @@
+<ion-content class="ion-padding">
+  <div class="offline-box">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <h1>Anda sedang offline</h1>
+    <p>
+      SIMOBILE belum punya data produk tersimpan di perangkat ini.
+      Sambungkan internet sekali untuk memuat data. Setelah itu, daftar produk tetap bisa dilihat
+      walaupun internet putus.
+    </p>
+    <ion-button (click)="retry()">
+      <ion-icon slot="start" name="refresh-outline"></ion-icon>
+      Coba lagi
+    </ion-button>
+  </div>
+</ion-content>

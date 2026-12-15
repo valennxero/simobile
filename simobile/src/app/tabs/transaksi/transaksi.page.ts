@@ -1,6 +1,9 @@
-import { Component, NgZone } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Transaction } from '../../models/transaction';
 import { TransactionService } from '../../services/transaction';
+import { SyncService } from '../../services/sync';
+import { errorMessage } from '../../services/api-error';
 
 @Component({
   selector: 'app-transaksi',
@@ -9,16 +12,44 @@ import { TransactionService } from '../../services/transaction';
   standalone: false,
 })
 export class TransaksiPage {
-  constructor(
-    private transactionService: TransactionService,
-    private ngZone: NgZone
-  ) {}
+  riwayat: Transaction[] = [];
+  loading = false;
+  fromCache = false;
+  errorMsg = '';
+
+  constructor(private transactionService: TransactionService, private cdr: ChangeDetectorRef, private syncService: SyncService) {}
+
+  private syncSub?: Subscription;
 
   ionViewWillEnter() {
-    this.ngZone.run(() => {});
+    this.load();
+    // Saat internet kembali dan sinkronisasi berhasil, muat ulang data terbaru
+    this.syncSub = this.syncService.result$.subscribe((ok) => ok && this.load());
   }
 
-  get riwayat(): Transaction[] {
-    return this.transactionService.getAll();
+  ionViewWillLeave() {
+    this.syncSub?.unsubscribe();
+  }
+
+  load(event?: Event) {
+    this.loading = !event;
+    this.errorMsg = '';
+    this.transactionService.getAll().subscribe({
+      next: (list) => {
+        this.fromCache = this.transactionService.fromCache;
+        this.riwayat = list;
+        this.finish(event);
+      },
+      error: (err) => {
+        this.errorMsg = errorMessage(err);
+        this.finish(event);
+      },
+    });
+  }
+
+  private finish(event?: Event) {
+    this.loading = false;
+    (event?.target as { complete(): void } | null)?.complete();
+    this.cdr.markForCheck();
   }
 }

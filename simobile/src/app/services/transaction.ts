@@ -1,54 +1,88 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, catchError, forkJoin, from, map, of, switchMap, tap, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CartItem } from '../models/cart-item';
-import { Transaction, TransactionItem } from '../models/transaction';
+import { CheckoutResult, Customer, Transaction, TransactionItem } from '../models/transaction';
 import { ProductService } from './product';
+import { LocalDbService } from './local-db';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TransactionService {
-  private transactions: Transaction[] = [];
-  private nextId = 1;
+  private readonly url = `${environment.apiUrl}/transactions`;
 
-  constructor(private productService: ProductService) {}
+  fromCache = false;
 
-  checkout(cartItems: CartItem[]): Transaction {
+  constructor(
+    private http: HttpClient,
+    private productService: ProductService,
+    private localDb: LocalDbService
+  ) {}
+
+  getAll(): Observable<Transaction[]> {
+    return this.http.get<Transaction[]>(`${this.url}?_sort=id&_order=desc`).pipe(
+      tap((list) => {
+        this.fromCache = false;
+        this.localDb.replaceTransactions(list).catch(() => undefined);
+      }),
+      catchError((err) =>
+        from(this.localDb.getTransactions().catch(() => [] as Transaction[])).pipe(
+          switchMap((cached) => {
+            if (cached.length) {
+              this.fromCache = true;
+              return of(cached);
+            }
+            return throwError(() => err);
+          })
+        )
+      )
+    );
+  }
+
+  getById(id: number): Observable<Transaction> {
+    return this.http.get<Transaction>(`${this.url}/${id}`).pipe(
+      tap(() => (this.fromCache = false)),
+      catchError((err) => {
+        if (err instanceof HttpErrorResponse && err.status === 404) return throwError(() => err);
+        return from(this.localDb.getTransaction(id).catch(() => undefined)).pipe(
+          switchMap((cached) => {
+            if (cached) {
+              this.fromCache = true;
+              return of(cached);
+            }
+            return throwError(() => err);
+          })
+        );
+      })
+    );
+  }
+
+  checkout(cartItems: CartItem[], customer: Customer): Observable<CheckoutResult> {
     const items: TransactionItem[] = cartItems.map((ci) => ({
       productId: ci.product.id,
       productName: ci.product.name,
       qty: ci.qty,
       price: ci.product.sellPrice,
     }));
-
     const total = items.reduce((sum, i) => sum + i.qty * i.price, 0);
+    const body = { date: new Date().toISOString(), customer, items, total };
 
-    const trx: Transaction = {
-      id: this.nextId++,
-      date: new Date(),
-      items,
-      total,
-    };
-
-    this.transactions.unshift(trx);
-    console.log('checkout: jumlah transaksi =', this.transactions.length);
-
-    // Kurangi stok produk sesuai barang yang terjual
-    cartItems.forEach((ci) => this.productService.reduceStock(ci.product.id, ci.qty));
-
-    return trx;
+    return this.http.post<Transaction>(this.url, body).pipe(
+      switchMap((saved) =>
+        forkJoin(cartItems.map((ci) => this.productService.reduceStock(ci.product.id, ci.qty))).pipe(
+          map(() => ({ transaction: saved, stockUpdated: true })),
+          catchError(() => of({ transaction: saved, stockUpdated: false }))
+        )
+      )
+    );
   }
 
-  getAll(): Transaction[] {
-    return this.transactions;
-  }
-
-  getById(id: number): Transaction | undefined {
-    return this.transactions.find((t) => t.id === id);
-  }
-
-  private isToday(d: Date | string): boolean {
+  private isToday(d: string | Date): boolean {
     if (!d) return false;
-    const dateObj = new Date(d); // Penanganan aman jika d berupa string tanggal
+    const dateObj = new Date(d);
     const today = new Date();
     return (
       dateObj.getFullYear() === today.getFullYear() &&
@@ -57,19 +91,17 @@ export class TransactionService {
     );
   }
 
-  getTodayCount(): number {
-    return this.transactions.filter((t) => this.isToday(t.date)).length;
+  getTodayCount(list: Transaction[]): number {
+    return list.filter((t) => this.isToday(t.date)).length;
   }
 
-  getTodayTotal(): number {
-    return this.transactions
-      .filter((t) => this.isToday(t.date))
-      .reduce((sum, t) => sum + t.total, 0);
+  getTodayTotal(list: Transaction[]): number {
+    return list.filter((t) => this.isToday(t.date)).reduce((sum, t) => sum + t.total, 0);
   }
 
-  getBestSellerToday(): string {
+  getBestSellerToday(list: Transaction[]): string {
     const tally: { [name: string]: number } = {};
-    this.transactions
+    list
       .filter((t) => this.isToday(t.date))
       .forEach((t) => t.items.forEach((i) => (tally[i.productName] = (tally[i.productName] || 0) + i.qty)));
 

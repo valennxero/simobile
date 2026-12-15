@@ -8,8 +8,11 @@ import { LaporanPageRoutingModule } from './laporan-routing.module';
 
 import { LaporanPage } from './laporan.page';
 
+import { SharedModule } from '../shared/shared.module';
+
 @NgModule({
   imports: [
+    SharedModule,
     CommonModule,
     FormsModule,
     IonicModule,
