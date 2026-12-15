@@ -143,12 +143,41 @@ Modelnya ada di `src/app/models/transaction.ts` (`Transaction`, `Customer`, `Tra
 
 ## Deploy ke Hosting Kampus
 
+| Bagian | Alamat |
+|---|---|
+| Aplikasi (PWA) | `https://pwa160424066.ubaya.fun` (folder `pwa/160424066` di server) |
+| REST API | `https://ubaya.fun/hybrid/160424066/simobile_api` |
+
+Aplikasi dan API berada di dua alamat berbeda, jadi **base href** aplikasi mengikuti alamat PWA (`/`), bukan alamat API. CORS sudah diaktifkan di `backend/koneksi.php`, sehingga aplikasi bisa memanggil API dari alamat yang berbeda.
+
+> [!IMPORTANT]
+> Base href harus sama persis dengan alamat tempat `index.html` dibuka. Jika base href salah, semua file `chunk-*.js` menghasilkan 404 dan browser menampilkan `NS_ERROR_CORRUPTED_CONTENT` (layar hanya berisi splash hijau).
+
+**1. Pastikan `apiUrl` benar.** Buka `https://ubaya.fun/hybrid/160424066/simobile_api/products.php`, harus tampil JSON. Alamat yang sama harus ada di `simobile/src/environments/environment.prod.ts`.
+
+**2. Build dengan base href `/`:**
+
 ```bash
 cd simobile/simobile
-npm run build:kampus     # = ng build --base-href /hybrid/160424066/simobile/
+npm run build:kampus     # = ng build --base-href /
 ```
 
-Unggah **isi** folder `www/` ke `/var/www/html/pwa/160424066/simobile` di server, lalu unggah juga `deploy/.htaccess` ke folder yang sama (agar reload di halaman dalam tidak 404). Sesuaikan path jika folder di server berbeda (ubah juga argumen `--base-href`). Karena hosting memakai HTTPS, PWA, service worker, dan kamera bisa dicoba langsung dari HP.
+Cek hasilnya: `grep "<base" www/index.html` harus menampilkan `<base href="/">`. Jika aplikasi diunggah ke subfolder (mis. `/simobile/`), ganti argumen menjadi `--base-href /simobile/`.
+
+**3. Unggah ke server.** Hapus semua isi lama di folder `pwa/160424066`, lalu unggah **isi** folder `www/` (bukan folder `www`-nya). File `index.html`, `main-*.js`, `chunk-*.js`, `ngsw-worker.js`, dan `manifest.webmanifest` harus berada langsung di folder tersebut.
+
+**4. Bersihkan service worker lama (saat deploy ulang).** Aplikasi memakai service worker, sehingga browser bisa masih menyimpan versi sebelumnya. Di DevTools buka **Application, Service Workers, Unregister**, hapus data situs, lalu muat ulang dengan `Ctrl+Shift+R`.
+
+**5. Verifikasi.** Buka `https://pwa160424066.ubaya.fun` dengan DevTools, tab **Network**:
+
+- Semua file `.js` berstatus **200** dan bertipe `javascript`.
+- Permintaan ke `ubaya.fun/hybrid/160424066/simobile_api/...` berstatus 200 tanpa error CORS.
+- Daftar produk tampil, dan tambah produk serta checkout tersimpan ke database.
+
+Karena hosting memakai HTTPS, PWA, service worker, dan kamera bisa dicoba langsung dari HP.
+
+> [!NOTE]
+> `deploy/.htaccess` hanya berlaku di server **Apache**. Server kampus terbaca sebagai **nginx** pada header respons, sehingga file ini tidak dipakai. Jika memuat ulang di halaman dalam (mis. `/tabs/produk`) menghasilkan 404, aktifkan hash routing: ubah `RouterModule.forRoot(...)` di `src/app/app-routing.module.ts` menjadi `RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules, useHash: true })`, lalu build dan unggah ulang.
 
 <img src="docs/divider.svg" alt="" width="100%">
 
@@ -198,6 +227,9 @@ Agar tampilan development seperti di HP, buka DevTools browser (`F12`) lalu akti
 | Halaman menampilkan "Tidak dapat terhubung ke server" | Backend tidak terjangkau. Cek `apiUrl` di `environment.ts`, dan buka `products.php` langsung di browser untuk memastikan JSON tampil. |
 | Foto/kamera tidak muncul | Izinkan akses kamera di browser; atau isi URL gambar manual. |
 | Error saat `npm install` | Pastikan perintah dijalankan di folder `simobile/simobile`, bukan di root repository. |
+| Setelah deploy layar hanya splash hijau, Console berisi `NS_ERROR_CORRUPTED_CONTENT` dan file `chunk-*.js` 404 | Base href salah. Build ulang dengan `npm run build:kampus` (base href `/`), pastikan `www/index.html` berisi `<base href="/">`, unggah ulang isi `www/`, lalu hapus service worker lama. |
+| Aplikasi tetap menampilkan versi lama setelah deploy ulang | Service worker masih menyimpan versi lama. Unregister di DevTools, Application, Service Workers, lalu `Ctrl+Shift+R`. |
+| Memuat ulang di halaman dalam menghasilkan 404 | Server nginx tidak memakai `.htaccess`. Aktifkan `useHash: true` pada `RouterModule.forRoot` (lihat bagian Deploy ke Hosting Kampus). |
 
 </details>
 
@@ -348,7 +380,7 @@ Logic data dipisahkan dari komponen ke 4 service:
 ```
 simobile/                          <- root repository
 ├── backend/                       <- REST API PHP + skema MySQL (database.sql)
-├── deploy/                        <- .htaccess untuk hosting
+├── deploy/                        <- .htaccess (hanya berlaku di server Apache)
 ├── docs/                          <- gambar animasi untuk README
 └── simobile/                      <- proyek Ionic (jalankan perintah di sini)
     └── src/
