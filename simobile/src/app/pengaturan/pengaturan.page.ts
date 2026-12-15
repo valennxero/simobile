@@ -10,6 +10,7 @@ import { ThemeService } from '../services/theme';
 export class PengaturanPage {
   constructor(public themeService: ThemeService) {}
 
+  // Pakai nilai dari event toggle agar tidak saling membalik dengan ngModel
   onToggleDarkMode(ev: Event) {
     this.themeService.setDarkMode((ev as CustomEvent).detail.checked);
   }

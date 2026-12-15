@@ -4,6 +4,7 @@ import { Product } from '../models/product';
 import { Transaction } from '../models/transaction';
 import { Branch } from '../models/branch';
 
+// Database IndexedDB (lewat Dexie) untuk cache data agar bisa dibaca saat offline.
 class SimobileDb extends Dexie {
   products!: Table<Product, number>;
   transactions!: Table<Transaction, number>;
@@ -27,6 +28,7 @@ class SimobileDb extends Dexie {
 export class LocalDbService {
   private db = new SimobileDb();
 
+  // ---- Produk ----
   async replaceProducts(list: Product[]): Promise<void> {
     await this.db.transaction('rw', this.db.products, this.db.meta, async () => {
       await this.db.products.clear();

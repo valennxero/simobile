@@ -7,12 +7,14 @@
   <img src="https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white" alt="Angular 22">
   <img src="https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Mode-Offline-2e7d32" alt="Mode offline">
-  <img src="https://img.shields.io/badge/UTS-Hybrid%20Mobile%20Programming-f9a825" alt="UTS Hybrid Mobile Programming">
+  <img src="https://img.shields.io/badge/UAS-Hybrid%20Mobile%20Programming-f9a825" alt="UAS Hybrid Mobile Programming">
+  <img src="https://img.shields.io/badge/PWA-installable-5a0fc8" alt="PWA">
 </p>
 
 <p align="center">
   <a href="#tentang-proyek">Tentang</a> &nbsp;|&nbsp;
   <a href="#cara-instalasi">Instalasi</a> &nbsp;|&nbsp;
+  <a href="#backend-php--mysql">Backend</a> &nbsp;|&nbsp;
   <a href="#cara-menjalankan-aplikasi">Menjalankan</a> &nbsp;|&nbsp;
   <a href="#daftar-fitur-yang-berhasil-diimplementasikan">Fitur</a> &nbsp;|&nbsp;
   <a href="#anggota-kelompok">Tim</a>
@@ -22,9 +24,9 @@
 
 ## Tentang Proyek
 
-**SIMOBILE** adalah prototipe aplikasi kasir mobile untuk usaha kelontong **Toko Makmur Jaya** milik Bu Marni. Aplikasi ini membantu mencatat produk, keranjang, dan transaksi penjualan langsung dari HP, **tanpa server dan tanpa koneksi internet**. Seluruh data disimpan di dalam aplikasi (in-memory), sesuai ketentuan UTS.
+**SIMOBILE** adalah aplikasi kasir mobile untuk usaha kelontong **Toko Makmur Jaya** milik Bu Marni. Pada **UTS** aplikasi berjalan sepenuhnya di memori. Pada **UAS** aplikasi dikembangkan agar **terhubung ke server (REST API)**, **tetap bisa dipakai saat internet putus**, dan **bisa dipasang seperti aplikasi native (PWA)**.
 
-Dibuat untuk **UTS Hybrid Mobile Programming (Gasal 2026/27)** menggunakan **Ionic Angular**.
+Dibuat untuk **UTS dan UAS Hybrid Mobile Programming (Gasal 2026/27)** menggunakan **Ionic Angular**.
 
 <p align="center">
   <img src="docs/flow.svg" alt="Alur transaksi: Produk, Keranjang, Konfirmasi, Riwayat" width="100%">
@@ -35,6 +37,11 @@ Dibuat untuk **UTS Hybrid Mobile Programming (Gasal 2026/27)** menggunakan **Ion
 | Ionic 9 | Komponen UI mobile |
 | Angular 22 | Framework (berbasis NgModule, tanpa `zone.js`) |
 | TypeScript dan SCSS | Bahasa pemrograman dan styling |
+| PHP dan MySQL | REST API (folder `backend/`) |
+| Dexie (IndexedDB) | Cache data untuk mode offline |
+| Capacitor Camera | Ambil/upload foto produk |
+| Leaflet | Peta lokasi cabang |
+| Angular Service Worker | PWA dan cache aplikasi |
 
 <img src="docs/divider.svg" alt="" width="100%">
 
@@ -76,22 +83,107 @@ npm install
 
 <img src="docs/divider.svg" alt="" width="100%">
 
-## Cara Menjalankan Aplikasi
+## Backend (PHP + MySQL)
 
-**1.** Pastikan terminal berada di folder `simobile/simobile`.
+Semua data produk, transaksi, dan cabang diambil dari backend **PHP + MySQL** di folder `backend/`. Gayanya sama dengan praktikum: satu file PHP per aksi, koneksi `mysqli`, request `POST` berformat `x-www-form-urlencoded`, dan jawaban `{"result":"success"}` atau `{"result":"error","message":"..."}`.
 
-**2.** Jalankan:
-
-```bash
-ionic serve
+```
+backend/
+├── database.sql           <- skema tabel dan data awal
+├── koneksi.php            <- koneksi database + fungsi bantu (di-require tiap endpoint)
+├── products.php, product_detail.php, new_product.php, update_product.php, delete_product.php
+├── transactions.php, transaction_detail.php, new_transaction.php (+ lib_transactions.php)
+├── branches.php
+└── upload_image.php       <- simpan foto produk dari kamera ke folder images/
 ```
 
-**3.** Buka alamat yang tampil di terminal, biasanya **http://localhost:8100**.
+**Cara memasang:**
 
-**4.** Agar tampilannya seperti di HP, buka DevTools browser (tekan `F12`) lalu aktifkan mode perangkat (device toolbar).
+1. Buka phpMyAdmin, pilih database `hybrid_160424066`, tab **Import**, pilih `backend/database.sql`. Hanya tabel `products`, `transactions`, `transaction_items`, dan `branches` yang dibuat (mengimpor ulang mengembalikan data ke kondisi awal); tabel praktikum lain tidak disentuh.
+2. Kredensial database ada di `backend/koneksi.php` (baris `new mysqli(...)`, sama dengan `new_pasta.php`). Ubah jika berbeda.
+3. Unggah **semua isi** folder `backend/` ke server, mis. ke `https://ubaya.fun/hybrid/160424066/simobile_api/`. Buat folder `images` di dalamnya dan beri izin tulis (sama seperti folder `images` di praktikum).
+4. Tes di browser: buka `.../simobile_api/products.php`, harus tampil JSON daftar produk.
+5. Samakan `apiUrl` di `simobile/src/environments/environment.ts` dan `environment.prod.ts` dengan alamat folder tersebut (tanpa garis miring di akhir).
+
+Untuk menguji di laptop, bisa memakai XAMPP: salin `backend/` ke `htdocs/simobile_api`, impor `database.sql`, sesuaikan kredensial di `koneksi.php`, lalu set `apiUrl: 'http://localhost/simobile_api'`.
+
+| Endpoint | Method | Parameter | Keterangan |
+|---|---|---|---|
+| `products.php` | GET | - | Daftar produk |
+| `product_detail.php` | GET | `id` | Satu produk |
+| `new_product.php` | POST | `name, category, buy_price, sell_price, stock, image_url` | Tambah produk |
+| `update_product.php` | POST | `id` + field di atas | Ubah produk |
+| `delete_product.php` | POST | `id` | Hapus produk |
+| `transactions.php` | GET | - | Riwayat transaksi (**JSON bersarang**) |
+| `transaction_detail.php` | GET | `id` | Satu transaksi |
+| `new_transaction.php` | POST | `customer_name, customer_phone, items` (string JSON) | Checkout: simpan transaksi dan kurangi stok; dibatalkan seluruhnya jika stok kurang |
+| `branches.php` | GET | - | Cabang toko (nama, alamat, koordinat, jam operasional) |
+| `upload_image.php` | POST | `name, base64` | Simpan foto ke `images/<name>.png` |
+
+Tidak ada login; satu-satunya kredensial adalah database di `koneksi.php`.
+
+Contoh JSON bersarang dari `GET transaction_detail.php?id=1` (transaksi berisi objek `customer` dan array `items`):
+
+```json
+{
+  "id": 1,
+  "date": "2026-11-30T02:15:00.000Z",
+  "customer": { "name": "Bu Sari", "phone": "081234567890" },
+  "items": [
+    { "productId": 1, "productName": "Beras Ramos 5kg", "qty": 1, "price": 65000 },
+    { "productId": 4, "productName": "Indomie Goreng", "qty": 5, "price": 3500 }
+  ],
+  "total": 82500
+}
+```
+
+Modelnya ada di `src/app/models/transaction.ts` (`Transaction`, `Customer`, `TransactionItem`).
+
+<img src="docs/divider.svg" alt="" width="100%">
+
+## Deploy ke Hosting Kampus
+
+```bash
+cd simobile/simobile
+npm run build:kampus     # = ng build --base-href /hybrid/160424066/simobile/
+```
+
+Unggah **isi** folder `www/` ke `/hybrid/160424066/simobile/` di server, lalu unggah juga `deploy/.htaccess` ke folder yang sama (agar reload di halaman dalam tidak 404). Sesuaikan path jika folder di server berbeda (ubah juga argumen `--base-href`). Karena hosting memakai HTTPS, PWA, service worker, dan kamera bisa dicoba langsung dari HP.
+
+<img src="docs/divider.svg" alt="" width="100%">
+
+## Cara Menjalankan Aplikasi
+
+### Mode development
+
+Pastikan backend PHP sudah terpasang dan `apiUrl` benar, lalu di folder `simobile/simobile`: `ionic serve`. Mode ini **tidak mengaktifkan service worker**, jadi PWA dan offline penuh tidak bisa diuji di sini.
+
+### Mode production (untuk uji PWA, install, dan offline)
+
+```bash
+cd simobile/simobile
+npm run serve:prod     # build production lalu sajikan di http://localhost:8080
+```
+
+Buka `http://localhost:8080` di Chrome/Edge. Service worker hanya aktif di `localhost` atau HTTPS.
+
+**Install ke home screen:** klik ikon install di address bar (atau menu browser, Install SIMOBILE). Ikon aplikasi dan splash screen hijau tampil saat dibuka.
+
+**Uji mode offline:**
+
+1. Buka aplikasi saat internet menyala, buka tab Produk (data tersimpan ke IndexedDB).
+2. Matikan internet (atau DevTools, Network, Offline). Muat ulang aplikasi: daftar produk terakhir tetap tampil dengan label mode offline.
+3. Nyalakan internet lagi: data otomatis tersinkron dan muncul pemberitahuan.
+4. Jika aplikasi dibuka offline sebelum pernah memuat data, tampil halaman fallback offline.
+
+Catatan: tambah/ubah/hapus produk dan checkout membutuhkan koneksi ke server; saat offline akan muncul pesan error yang jelas dan keranjang tetap tersimpan.
 
 > [!NOTE]
-> Data produk, keranjang, dan riwayat transaksi disimpan di memori aplikasi. Jika halaman di-refresh, atau `ionic serve` memuat ulang karena ada perubahan kode, data kembali ke kondisi awal (12 produk dummy). Ini sesuai ketentuan UTS, karena penyimpanan permanen dikerjakan pada UAS.
+> Gunakan Chrome atau Edge terbaru. Tile peta Leaflet memerlukan internet; saat offline daftar cabang tetap tampil dari cache.
+
+<img src="docs/divider.svg" alt="" width="100%">
+
+Agar tampilan development seperti di HP, buka DevTools browser (`F12`) lalu aktifkan mode perangkat. Aplikasi development dibuka di **http://localhost:8100**.
 
 <details>
 <summary><b>Kendala yang sering muncul</b></summary>
@@ -103,6 +195,8 @@ ionic serve
 | `The Angular CLI requires a minimum Node.js version...` | Versi Node terlalu lama. Perbarui Node.js, lalu cek dengan `node -v`. |
 | `ionic: command not found` | Ionic CLI belum terpasang. Jalankan `npm install -g @ionic/cli`. |
 | Port 8100 sedang dipakai | Jalankan di port lain: `ionic serve --port=8101`. |
+| Halaman menampilkan "Tidak dapat terhubung ke server" | Backend tidak terjangkau. Cek `apiUrl` di `environment.ts`, dan buka `products.php` langsung di browser untuk memastikan JSON tampil. |
+| Foto/kamera tidak muncul | Izinkan akses kamera di browser; atau isi URL gambar manual. |
 | Error saat `npm install` | Pastikan perintah dijalankan di folder `simobile/simobile`, bukan di root repository. |
 
 </details>
@@ -124,6 +218,15 @@ ionic serve
 | 9 | **Animasi** | Swipe-to-delete pada item keranjang dan Efek Bump pada Logo Keranjang | ✅ |
 | 10 | **Keranjang dan checkout** | Atur jumlah, total otomatis, konfirmasi transaksi | ✅ |
 | 11 | **Riwayat transaksi** | Daftar transaksi dan halaman detail tiap transaksi | ✅ |
+| 12 | **Integrasi Web Service (UAS)** | Semua data produk dan transaksi dari REST API (PHP + MySQL) | ✅ |
+| 13 | **Nested JSON (UAS)** | Transaksi berisi objek pelanggan dan array item, ditampilkan lewat interface TypeScript | ✅ |
+| 14 | **CRUD produk via API (UAS)** | Tambah, ubah, hapus produk tersimpan ke server | ✅ |
+| 15 | **Local Storage (UAS)** | Tema gelap/terang dan isi keranjang tidak hilang saat aplikasi ditutup | ✅ |
+| 16 | **Camera (UAS)** | Ambil/upload foto produk dengan Capacitor Camera (diunggah lewat `upload_image.php`), ada penanganan izin ditolak | ✅ |
+| 17 | **IndexedDB offline (UAS)** | Cache produk/transaksi/cabang dengan Dexie (`Dexieservice`), sinkronisasi otomatis saat online | ✅ |
+| 18 | **PWA (UAS)** | Bisa di-install, ikon, splash screen, service worker, halaman fallback offline | ✅ |
+| 19 | **Peta cabang Leaflet (UAS)** | Tab Cabang: 3 marker, klik untuk nama, alamat, jam operasional | ✅ |
+| 20 | **Loading dan error API (UAS)** | Spinner dan pesan error dengan tombol Coba lagi di setiap pemanggilan API | ✅ |
 
 ### Rincian per fitur
 
@@ -229,7 +332,7 @@ Logic data dipisahkan dari komponen ke 4 service:
 - Ubah jumlah item dengan tombol tambah dan kurang, atau geser item untuk menghapus.
 - Total belanja dihitung otomatis.
 - Tombol **Konfirmasi Transaksi** menyimpan transaksi ke riwayat, mengurangi stok produk, dan mengosongkan keranjang.
-- Riwayat menampilkan semua transaksi, dan tiap transaksi bisa diklik untuk melihat detail lengkap (`/tabs/transaksi/detail/:id`).
+- Riwayat menampilkan semua transaksi dari server, dan tiap transaksi bisa diklik untuk melihat detail lengkap (`/tabs/transaksi/detail/:id`).
 
 </details>
 
@@ -244,6 +347,8 @@ Logic data dipisahkan dari komponen ke 4 service:
 
 ```
 simobile/                          <- root repository
+├── backend/                       <- REST API PHP + skema MySQL (database.sql)
+├── deploy/                        <- .htaccess untuk hosting
 ├── docs/                          <- gambar animasi untuk README
 └── simobile/                      <- proyek Ionic (jalankan perintah di sini)
     └── src/

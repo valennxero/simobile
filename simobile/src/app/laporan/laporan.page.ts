@@ -27,6 +27,7 @@ export class LaporanPage {
 
   ionViewWillEnter() {
     this.load();
+    // Saat internet kembali dan sinkronisasi berhasil, muat ulang data terbaru
     this.syncSub = this.syncService.result$.subscribe((ok) => ok && this.load());
   }
 

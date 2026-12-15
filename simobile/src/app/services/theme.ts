@@ -8,6 +8,7 @@ const THEME_KEY = 'simobile.theme';
 export class ThemeService {
   isDark = false;
 
+  // Local Storage: pilihan tema gelap/terang dibaca lagi saat aplikasi dibuka
   constructor() {
     let saved: string | null = null;
     try {
@@ -30,6 +31,7 @@ export class ThemeService {
     try {
       localStorage.setItem(THEME_KEY, this.isDark ? 'dark' : 'light');
     } catch {
+      // abaikan jika localStorage tidak tersedia
     }
   }
 }

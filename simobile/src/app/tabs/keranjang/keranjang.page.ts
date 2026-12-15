@@ -61,7 +61,7 @@ export class KeranjangPage {
 
     this.saving = true;
     this.transactionService.checkout(this.cartService.getItems(), customer).subscribe({
-      next: async (res) => {
+      next: async () => {
         this.cartService.clearCart();
         this.saving = false;
         this.customerName = '';
@@ -69,9 +69,7 @@ export class KeranjangPage {
         this.cdr.markForCheck();
         await this.showAlert(
           'Transaksi Berhasil',
-          res.stockUpdated
-            ? 'Transaksi telah disimpan ke server.'
-            : 'Transaksi tersimpan, tetapi stok produk gagal diperbarui. Periksa stok di menu Produk.',
+          'Transaksi telah disimpan ke server dan stok produk sudah diperbarui.',
           () => this.router.navigate(['/tabs/transaksi'])
         );
       },

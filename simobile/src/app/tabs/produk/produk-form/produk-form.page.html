@@ -61,15 +61,15 @@
       </ion-item>
     </ion-list>
 
-    <div class="foto" *ngIf="f['imageUrl'].value">
-      <img [src]="f['imageUrl'].value" alt="Pratinjau foto produk" />
+    <div class="foto" *ngIf="previewSrc">
+      <img [src]="previewSrc" alt="Pratinjau foto produk" />
     </div>
     <div class="foto-actions">
       <ion-button type="button" fill="outline" size="small" (click)="takePhoto()">
         <ion-icon slot="start" name="camera-outline"></ion-icon>
         Ambil / Upload Foto
       </ion-button>
-      <ion-button type="button" fill="clear" size="small" color="danger" *ngIf="f['imageUrl'].value" (click)="removePhoto()">
+      <ion-button type="button" fill="clear" size="small" color="danger" *ngIf="previewSrc" (click)="removePhoto()">
         Hapus Foto
       </ion-button>
     </div>

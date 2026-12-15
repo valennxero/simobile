@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Product } from '../../../models/product';
 import { ProductService } from '../../../services/product';
 import { errorMessage } from '../../../services/api-error';
 
@@ -25,6 +26,7 @@ export class ProdukFormPage implements OnInit {
   saving = false; // menyimpan ke server
   submitError = '';
   cameraError = '';
+  photoBase64 = ''; // foto dari kamera, baru diunggah ke server saat form disubmit
 
   constructor(
     private fb: FormBuilder,
@@ -88,19 +90,18 @@ export class ProdukFormPage implements OnInit {
         }
       }
 
-      const photo = await Camera.getPhoto({
-        quality: 70,
-        width: 800,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Prompt, // tampilkan pilihan: Kamera / Galeri
+      // Sama seperti captureImage() di praktikum: hasil berupa base64
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Prompt, // pilihan: Kamera / Galeri
         promptLabelHeader: 'Foto Produk',
         promptLabelPhoto: 'Pilih dari Galeri',
         promptLabelPicture: 'Ambil Foto',
       });
 
-      if (photo.dataUrl) {
-        const kecil = await this.resizeDataUrl(photo.dataUrl, 800);
-        this.produkForm.patchValue({ imageUrl: kecil });
+      if (image.base64String) {
+        this.photoBase64 = await this.resizeDataUrl('data:image/png;base64,' + image.base64String, 800);
         this.cameraError = '';
       }
     } catch (e) {
@@ -118,7 +119,13 @@ export class ProdukFormPage implements OnInit {
   }
 
   removePhoto() {
+    this.photoBase64 = '';
     this.produkForm.patchValue({ imageUrl: '' });
+  }
+
+  // Gambar yang ditampilkan sebagai pratinjau: foto baru dari kamera, atau URL yang sudah ada
+  get previewSrc(): string {
+    return this.photoBase64 || this.f['imageUrl'].value || '';
   }
 
   private async showPermissionDenied() {
@@ -179,6 +186,27 @@ export class ProdukFormPage implements OnInit {
 
     this.saving = true;
     this.submitError = '';
+
+    if (this.photoBase64) {
+      // Alur sama dengan submitpasta() di praktikum: unggah foto dulu, baru simpan datanya
+      const fileName = 'produk_' + Date.now();
+      this.productService.uploadImage(fileName, this.photoBase64).subscribe({
+        next: () => {
+          data.imageUrl = this.productService.imageUrlFor(fileName);
+          this.saveProduk(data);
+        },
+        error: (err) => {
+          this.saving = false;
+          this.submitError = 'Gagal mengunggah foto. ' + errorMessage(err);
+          this.cdr.markForCheck();
+        },
+      });
+    } else {
+      this.saveProduk(data);
+    }
+  }
+
+  private saveProduk(data: Omit<Product, 'id'>) {
     const request =
       this.isEdit && this.editId !== null
         ? this.productService.update(this.editId, data)

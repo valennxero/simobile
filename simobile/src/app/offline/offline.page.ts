@@ -4,6 +4,7 @@ import { ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { ConnectivityService } from '../services/connectivity';
 
+// Halaman fallback sederhana saat aplikasi dibuka offline dan belum ada data tersimpan.
 @Component({
   selector: 'app-offline',
   templateUrl: './offline.page.html',
@@ -19,6 +20,7 @@ export class OfflinePage implements OnInit, OnDestroy {
     private toastController: ToastController
   ) {}
 
+  // Begitu internet kembali, otomatis masuk ke aplikasi
   ngOnInit() {
     this.sub = this.connectivity.reconnected$.subscribe(() => this.router.navigate(['/tabs']));
   }
