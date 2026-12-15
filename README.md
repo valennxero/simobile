@@ -148,7 +148,7 @@ cd simobile/simobile
 npm run build:kampus     # = ng build --base-href /hybrid/160424066/simobile/
 ```
 
-Unggah **isi** folder `www/` ke `/hybrid/160424066/simobile/` di server, lalu unggah juga `deploy/.htaccess` ke folder yang sama (agar reload di halaman dalam tidak 404). Sesuaikan path jika folder di server berbeda (ubah juga argumen `--base-href`). Karena hosting memakai HTTPS, PWA, service worker, dan kamera bisa dicoba langsung dari HP.
+Unggah **isi** folder `www/` ke `/var/www/html/pwa/160424066/simobile` di server, lalu unggah juga `deploy/.htaccess` ke folder yang sama (agar reload di halaman dalam tidak 404). Sesuaikan path jika folder di server berbeda (ubah juga argumen `--base-href`). Karena hosting memakai HTTPS, PWA, service worker, dan kamera bisa dicoba langsung dari HP.
 
 <img src="docs/divider.svg" alt="" width="100%">
 
@@ -362,4 +362,3 @@ simobile/                          <- root repository
 ```
 
 <img src="docs/divider.svg" alt="" width="100%">
-
